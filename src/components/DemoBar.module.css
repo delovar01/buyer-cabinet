@@ -1,0 +1,91 @@
+.bar {
+  background: #1b1e24;
+  color: #c9ced6;
+  font-size: 13px;
+}
+
+.inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 8px var(--page-pad);
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.badge {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid #4a505c;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.scroller {
+  position: relative;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-left: auto;
+}
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.list {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: #c9ced6;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 120ms;
+}
+
+.option:hover {
+  background: #2a2f38;
+  color: #fff;
+}
+
+.option[aria-current='true'] {
+  background: #fff;
+  color: #121417;
+  font-weight: 500;
+}
+
+.index {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}
+
+@media (max-width: 899px) {
+  .scroller {
+    margin-left: 0;
+    width: 100%;
+  }
+}

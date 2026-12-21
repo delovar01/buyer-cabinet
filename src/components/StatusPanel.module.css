@@ -1,0 +1,141 @@
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.body {
+  padding: 20px;
+  display: grid;
+  gap: 10px;
+}
+
+@media (min-width: 768px) {
+  .body {
+    padding: 24px 28px;
+  }
+}
+
+.overline {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.headline {
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+@media (min-width: 768px) {
+  .headline {
+    font-size: 26px;
+  }
+}
+
+.description {
+  color: var(--text-2);
+  max-width: 68ch;
+}
+
+.action {
+  margin-top: 6px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  align-items: start;
+  padding: 14px 16px;
+  border: 1px solid var(--attention-border);
+  background: var(--attention-soft);
+  border-radius: var(--radius);
+  color: var(--text-2);
+}
+
+.actionIcon {
+  color: var(--attention);
+  margin-top: 2px;
+}
+
+.actionText {
+  display: grid;
+  gap: 2px;
+}
+
+.actionLabel {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--attention);
+}
+
+.actionTitle {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.actionButton {
+  grid-column: 2;
+  justify-self: start;
+  margin-top: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 120ms;
+}
+
+.actionButton:hover {
+  background: var(--accent-hover);
+}
+
+@media (min-width: 900px) {
+  .action {
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+  }
+  .actionIcon {
+    align-self: start;
+  }
+  .actionButton {
+    grid-column: 3;
+    margin-top: 0;
+  }
+}
+
+.noAction {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.next {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.nextIcon {
+  flex: none;
+  margin-top: 3px;
+  color: var(--text-3);
+}
+
+.nextLabel {
+  font-weight: 600;
+  color: var(--text);
+}

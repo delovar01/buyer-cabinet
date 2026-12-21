@@ -1,0 +1,82 @@
+.totals {
+  display: grid;
+  gap: 14px;
+  padding: 16px 20px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-muted);
+}
+
+.lines {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.line dt {
+  display: grid;
+  font-weight: 600;
+}
+
+.line dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.sub {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.total {
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.pendingLine dt {
+  font-weight: 400;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.pendingLine dd {
+  color: var(--text-3);
+  font-size: 14px;
+}
+
+.note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--info-soft);
+  border: 1px solid #d5e0f6;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.note strong {
+  color: var(--text);
+}
+
+.noteIcon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--info);
+}
+
+@media (max-width: 480px) {
+  .line {
+    flex-direction: column;
+    gap: 2px;
+  }
+}

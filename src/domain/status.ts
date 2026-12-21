@@ -67,16 +67,20 @@ export function describePayment(status: PaymentStatus, hasInvoice: boolean): Pay
 export function pluralPositions(n: number): string {
   const mod10 = n % 10
   const mod100 = n % 100
-  if (mod10 === 1 && mod100 !== 11) return `${n} позиция`
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} позиции`
-  return `${n} позиций`
+  // неразрывный пробел, чтобы число не отрывалось от слова при переносе
+  if (mod10 === 1 && mod100 !== 11) return `${n} позиция`
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} позиции`
+  return `${n} позиций`
 }
 
 
 export function describeStatus(order: Order, summary: OrderSummary): StatusView {
   const index = stageIndex(order.processingStatus)
+  // Пока оплата проверяется, этап тот же, но подпись должна говорить правду.
+  const paymentInReview = order.processingStatus === 'invoice_issued' && order.paymentStatus === 'pending'
   const steps: StepView[] = STAGES.map((stage, i) => ({
     ...stage,
+    hint: paymentInReview && i === index ? 'Проверяем оплату' : stage.hint,
     state: i < index ? 'done' : i === index ? 'current' : 'upcoming',
   }))
   const payment = describePayment(order.paymentStatus, order.invoice !== null)

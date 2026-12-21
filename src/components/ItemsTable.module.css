@@ -1,0 +1,312 @@
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.counter {
+  font-size: 14px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.counter strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th {
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+  text-align: left;
+  background: var(--surface-muted);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 14px 12px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+
+.row:last-child td {
+  border-bottom: 0;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: 20px;
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: 20px;
+}
+
+.colNo {
+  width: 44px;
+  color: var(--text-3);
+}
+
+.colName {
+  min-width: 0;
+}
+
+.colNum {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.colEta {
+  width: 190px;
+  color: var(--text-2);
+}
+
+.sum {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.client {
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.tag,
+.tagStrong {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 1px;
+}
+
+.tagStrong {
+  color: var(--accent-text);
+}
+
+.supplier {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  flex: none;
+  margin-top: 16px;
+  color: var(--text-3);
+}
+
+.supplierName {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.sku {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+/* Позиция без подбора: нет ни нуля, ни красного. Пунктир и спокойный синий значат «в работе». */
+.pending td {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--surface),
+    var(--surface) 8px,
+    #fafbfc 8px,
+    #fafbfc 16px
+  );
+}
+
+.pending .colNo {
+  box-shadow: inset 3px 0 0 #9db4e6;
+}
+
+.searching {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 2px 8px;
+  border: 1px dashed #9db4e6;
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--accent-text);
+  background: var(--info-soft);
+}
+
+.noPrice {
+  color: var(--text-3);
+  font-size: 13px;
+}
+
+.muted {
+  color: var(--text-3);
+}
+
+/*
+ * На компьютере подписи «Вы запросили / Подобрали» уходят в заголовок столбца,
+ * а в строке остаются серая строка заявки и под ней жирный товар со стрелкой.
+ * Для экранных читалок подписи остаются.
+ */
+@media (min-width: 900px) {
+  .tag,
+  .tagStrong {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .supplier {
+    margin-top: 4px;
+  }
+  .link {
+    margin-top: 3px;
+  }
+  .table th:nth-child(3) {
+    width: 96px;
+  }
+  .table th:nth-child(4) {
+    width: 124px;
+  }
+  .table th:nth-child(5) {
+    width: 136px;
+  }
+}
+
+/* Телефон и узкий планшет: строка таблицы становится карточкой. */
+@media (max-width: 899px) {
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 24px repeat(3, minmax(0, 1fr));
+    gap: 10px 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .row:last-child {
+    border-bottom: 0;
+  }
+
+  .table td,
+  .table td:first-child,
+  .table td:last-child {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .pending {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--surface),
+      var(--surface) 8px,
+      #fafbfc 8px,
+      #fafbfc 16px
+    );
+    box-shadow: inset 3px 0 0 #9db4e6;
+  }
+
+  .pending .colNo {
+    box-shadow: none;
+  }
+
+  .colNo {
+    width: auto;
+    grid-row: 1;
+    grid-column: 1;
+    padding-top: 1px;
+  }
+
+  .colName {
+    grid-row: 1;
+    grid-column: 2 / -1;
+  }
+
+  .colNum,
+  .colEta {
+    width: auto;
+    text-align: left !important;
+    white-space: normal;
+    display: grid;
+    gap: 1px;
+  }
+
+  .colNum::before,
+  .colEta::before {
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+
+  /* Кол-во, цена и сумма в один ряд, срок отгрузки ниже */
+  .row > :nth-child(3) {
+    grid-column: 2;
+  }
+  .row > :nth-child(4) {
+    grid-column: 3;
+  }
+  .row > :nth-child(5) {
+    grid-column: 4;
+  }
+  .row > :nth-child(6) {
+    grid-column: 2 / -1;
+  }
+}
+

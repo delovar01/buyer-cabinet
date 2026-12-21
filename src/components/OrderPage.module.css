@@ -1,0 +1,94 @@
+.page {
+  display: grid;
+  gap: 20px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.h1 {
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+@media (min-width: 768px) {
+  .h1 {
+    font-size: 30px;
+  }
+}
+
+.meta {
+  margin-top: 4px;
+  font-size: 14px;
+  color: var(--text-3);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0;
+}
+
+.chips > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chips dt {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.chips dd {
+  margin: 0;
+}
+
+/*
+ * Телефон: статус, счёт, позиции, реквизиты, всё в одну колонку.
+ * Компьютер: статус и счёт рядом наверху, таблица позиций на всю ширину,
+ * чтобы длинным названиям хватало места, реквизиты внизу.
+ */
+.layout {
+  display: grid;
+  gap: 20px;
+  grid-template-areas:
+    'status'
+    'invoice'
+    'items'
+    'payer';
+}
+
+.status {
+  grid-area: status;
+  min-width: 0;
+}
+.invoice {
+  grid-area: invoice;
+}
+.items {
+  grid-area: items;
+  min-width: 0;
+}
+.payer {
+  grid-area: payer;
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-areas:
+      'status invoice'
+      'items items'
+      'payer payer';
+    align-items: start;
+  }
+}

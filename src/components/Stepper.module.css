@@ -1,0 +1,118 @@
+/* На телефоне этапы идут столбиком, на широком экране в линию. */
+.steps {
+  margin: 0;
+  padding: 16px 20px 18px;
+  list-style: none;
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--border);
+  background: var(--surface-muted);
+}
+
+.step {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding-bottom: 14px;
+}
+
+.step:last-child {
+  padding-bottom: 0;
+}
+
+/* соединительная линия между кружками */
+.step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 26px;
+  bottom: 2px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--border);
+}
+
+.step[data-state='done']:not(:last-child)::after {
+  background: var(--accent);
+}
+
+.marker {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-3);
+}
+
+.step[data-state='done'] .marker {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.step[data-state='current'] .marker {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.text {
+  display: grid;
+  padding-top: 2px;
+  min-width: 0;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.step[data-state='done'] .title {
+  color: var(--text-2);
+}
+
+.step[data-state='current'] .title {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--accent-text);
+}
+
+@media (min-width: 768px) {
+  .steps {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 18px 28px 20px;
+  }
+
+  .step {
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 0;
+    padding-right: 12px;
+  }
+
+  .step:not(:last-child)::after {
+    left: 34px;
+    right: 8px;
+    top: 11px;
+    bottom: auto;
+    width: auto;
+    height: 2px;
+  }
+
+  .text {
+    padding-top: 0;
+  }
+}

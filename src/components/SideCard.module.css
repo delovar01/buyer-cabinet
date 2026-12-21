@@ -1,0 +1,145 @@
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.titleIcon {
+  color: var(--text-3);
+}
+
+.body {
+  display: grid;
+  gap: 14px;
+  padding: 16px 18px 18px;
+}
+
+.label {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.amount {
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.muted {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text-3);
+}
+
+.actions {
+  display: grid;
+  gap: 8px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 500;
+  transition:
+    background-color 120ms,
+    border-color 120ms;
+}
+
+.primary {
+  height: 40px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.primary:hover {
+  background: var(--accent-hover);
+}
+
+.secondary {
+  height: 34px;
+  font-size: 14px;
+  color: var(--text-2);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.secondary:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.placeholder {
+  padding: 12px 14px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.fine {
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.payerName {
+  font-weight: 600;
+}
+
+.details {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.details > div {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 8px;
+}
+
+.details dt {
+  color: var(--text-3);
+}
+
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* На широком экране реквизиты стоят в ряд, карточка идёт на всю ширину внизу страницы. */
+@media (min-width: 1024px) {
+  .details {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .details > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
