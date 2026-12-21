@@ -113,7 +113,8 @@ function MatchedRow({ item }: { item: MatchedItem }) {
         {formatKopecks(item.unitPriceKopecks)}
       </td>
       <td className={`${styles.colNum} ${styles.sum} num`} data-label="Сумма">
-        {formatKopecks(item.lineTotalKopecks)}
+        {/* сумму строки считаем из цены и количества, как и итог; lineTotalKopecks идёт в сверку */}
+        {formatKopecks(item.quantity * item.unitPriceKopecks)}
       </td>
       <td className={styles.colEta} data-label="Отгрузка">
         {item.shippingEta ? formatEta(item.shippingEta) : <span className={styles.muted}>Уточним</span>}
