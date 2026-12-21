@@ -1,0 +1,30 @@
+import { defineConfig, devices } from '@playwright/test'
+
+// Тесты гоняются по собранной версии (vite preview), а не по dev-серверу:
+// так проверяется ровно то, что уедет на хостинг.
+// E2E_BASE_URL позволяет прогнать те же сценарии по живому сайту.
+const externalBaseUrl = process.env.E2E_BASE_URL
+const port = 4173
+
+export default defineConfig({
+  testDir: './e2e',
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  use: {
+    baseURL: externalBaseUrl ?? `http://localhost:${port}/`,
+    trace: 'retain-on-failure',
+  },
+  webServer: externalBaseUrl
+    ? undefined
+    : {
+        command: `npm run preview -- --port ${port} --strictPort`,
+        url: `http://localhost:${port}/`,
+        reuseExistingServer: !process.env.CI,
+      },
+  projects: [
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 900 } } },
+    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+  ],
+})
