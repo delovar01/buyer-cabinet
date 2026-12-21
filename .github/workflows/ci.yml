@@ -85,8 +85,12 @@ jobs:
             if curl -fsS -o /dev/null "$SITE/"; then break; fi
             echo "Site not ready yet, retry $attempt"; sleep 10
           done
-          curl -fsS "$SITE/" | grep -q '<div id="root">'
-          curl -fsS "$SITE/api/orders/853933.json" | grep -q '"totalKopecks": 13178600'
+          # Тела ответов сохраняем в файлы: grep -q в конце конвейера закрывает
+          # поток раньше времени, и curl падает с кодом 23.
+          curl -fsS -o index.html "$SITE/"
+          grep -q '<div id="root">' index.html
+          curl -fsS -o order.json "$SITE/api/orders/853933.json"
+          grep -q '"totalKopecks": 13178600' order.json
           type=$(curl -fsS -o invoice.pdf -w '%{content_type}' "$SITE/materials/invoice-demo.pdf")
           echo "invoice content-type: $type"
           echo "$type" | grep -q 'application/pdf'

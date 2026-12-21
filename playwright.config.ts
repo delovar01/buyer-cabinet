@@ -5,6 +5,9 @@ import { defineConfig, devices } from '@playwright/test'
 // E2E_BASE_URL позволяет прогнать те же сценарии по живому сайту.
 const externalBaseUrl = process.env.E2E_BASE_URL
 const port = 4173
+// Локально можно взять уже установленный Chrome (PW_CHANNEL=chrome),
+// если загрузка браузеров Playwright недоступна. В CI переменная не задана.
+const channel = process.env.PW_CHANNEL
 
 export default defineConfig({
   testDir: './e2e',
@@ -24,7 +27,10 @@ export default defineConfig({
         reuseExistingServer: !process.env.CI,
       },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 900 } } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    {
+      name: 'desktop',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 900 }, channel },
+    },
+    { name: 'mobile', use: { ...devices['Pixel 7'], channel } },
   ],
 })
