@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest'
+import { loadOrder, rawOrder } from '../test/fixture'
+import { inferProcessingStatus, OrderDataError, parseOrder } from './parseOrder'
+
+const clone = () => structuredClone(rawOrder) as Record<string, unknown> & { items: Record<string, unknown>[] }
+
+describe('parseOrder', () => {
+  it('принимает учебную заявку без изменений в данных', () => {
+    const order = loadOrder()
+    expect(order.number).toBe('853933')
+    expect(order.items).toHaveLength(10)
+    expect(order.payer.inn).toBe('0000000000')
+    expect(order.invoice?.number).toBe('DEMO-853933')
+    expect(order.paymentStatus).toBe('unpaid')
+  })
+
+  it('выводит этап «счёт выставлен», раз в данных есть счёт, а оплаты нет', () => {
+    expect(loadOrder().processingStatus).toBe('invoice_issued')
+  })
+
+  it('позиция без подбора остаётся без цены, а не с нулём', () => {
+    const pending = loadOrder().items.find((i) => i.id === 10)
+    expect(pending?.status).toBe('pending')
+    expect(pending?.unitPriceKopecks).toBeNull()
+    expect(pending?.lineTotalKopecks).toBeNull()
+  })
+
+  it('берёт этап из данных, если сервер его прислал', () => {
+    const data = clone()
+    data.processingStatus = 'matching'
+    expect(parseOrder(data).processingStatus).toBe('matching')
+  })
+
+  it.each([
+    ['цена строкой', (d: ReturnType<typeof clone>) => (d.items[0].unitPriceKopecks = '2038.00')],
+    ['дробные копейки', (d: ReturnType<typeof clone>) => (d.items[0].lineTotalKopecks = 1630400.5)],
+    ['нет плательщика', (d: ReturnType<typeof clone>) => delete d.payer],
+    ['неизвестный статус оплаты', (d: ReturnType<typeof clone>) => (d.paymentStatus = 'maybe')],
+    ['подобранная позиция без товара', (d: ReturnType<typeof clone>) => (d.items[0].supplierName = null)],
+    ['нулевое количество', (d: ReturnType<typeof clone>) => (d.items[0].quantity = 0)],
+  ])('отклоняет битые данные: %s', (_name, spoil) => {
+    const data = clone()
+    spoil(data)
+    expect(() => parseOrder(data)).toThrow(OrderDataError)
+  })
+})
+
+describe('inferProcessingStatus', () => {
+  it.each([
+    ['paid', true, 9, 'assembling'],
+    ['pending', true, 9, 'invoice_issued'],
+    ['unpaid', true, 9, 'invoice_issued'],
+    ['unpaid', false, 9, 'matching'],
+    ['unpaid', false, 0, 'received'],
+  ] as const)('оплата %s, счёт %s, подобрано %i → %s', (payment, hasInvoice, matched, expected) => {
+    expect(inferProcessingStatus(payment, hasInvoice, matched)).toBe(expected)
+  })
+})

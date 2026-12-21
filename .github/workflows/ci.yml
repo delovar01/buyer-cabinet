@@ -53,6 +53,8 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -73,26 +75,38 @@ jobs:
         uses: actions/deploy-pages@v5
 
   smoke:
-    name: Smoke test of the live site
+    name: Check the live site
     needs: deploy
     runs-on: ubuntu-latest
+    env:
+      # адрес вида https://<owner>.github.io/<repo>/
+      SITE: ${{ needs.deploy.outputs.page_url }}
     steps:
       - name: Page, order data and invoice answer without login
-        env:
-          SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
         run: |
           set -euo pipefail
           for attempt in 1 2 3 4 5 6; do
-            if curl -fsS -o /dev/null "$SITE/"; then break; fi
+            if curl -fsS -o /dev/null "$SITE"; then break; fi
             echo "Site not ready yet, retry $attempt"; sleep 10
           done
           # Тела ответов сохраняем в файлы: grep -q в конце конвейера закрывает
           # поток раньше времени, и curl падает с кодом 23.
-          curl -fsS -o index.html "$SITE/"
+          curl -fsS -o index.html "$SITE"
           grep -q '<div id="root">' index.html
-          curl -fsS -o order.json "$SITE/api/orders/853933.json"
+          curl -fsS -o order.json "${SITE}api/orders/853933.json"
           grep -q '"totalKopecks": 13178600' order.json
-          type=$(curl -fsS -o invoice.pdf -w '%{content_type}' "$SITE/materials/invoice-demo.pdf")
+          type=$(curl -fsS -o invoice.pdf -w '%{content_type}' "${SITE}materials/invoice-demo.pdf")
           echo "invoice content-type: $type"
           echo "$type" | grep -q 'application/pdf'
           head -c 5 invoice.pdf | grep -q '%PDF-'
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: End-to-end tests against the live site
+        run: npm run e2e
+        env:
+          E2E_BASE_URL: ${{ needs.deploy.outputs.page_url }}
