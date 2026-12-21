@@ -56,7 +56,6 @@
   gap: 8px;
 }
 
-.primary,
 .secondary,
 .secondaryWide {
   display: inline-flex;
@@ -69,16 +68,6 @@
   transition:
     background-color 120ms,
     border-color 120ms;
-}
-
-.primary {
-  height: 40px;
-  background: var(--accent);
-  color: #fff;
-}
-
-.primary:hover {
-  background: var(--accent-hover);
 }
 
 .secondary {

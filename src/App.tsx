@@ -17,8 +17,18 @@ export default function App() {
     [state, scenarioId],
   )
 
+  // После «Сообщить об оплате» блок «Сейчас» меняется, а кнопка исчезает.
+  // Фокус переводим на новый заголовок, чтобы клавиатура и читалка не потеряли место.
+  const reportPayment = () => {
+    setScenario('payment-check')
+    requestAnimationFrame(() => document.getElementById('status-headline')?.focus())
+  }
+
   return (
     <>
+      <a className={styles.skip} href="#main">
+        Перейти к заявке
+      </a>
       <DemoBar value={scenarioId} onChange={setScenario} />
       <header className={styles.topbar}>
         <div className={styles.topbarInner}>
@@ -37,10 +47,10 @@ export default function App() {
         </div>
       </header>
 
-      <main className={styles.main}>
+      <main className={styles.main} id="main" tabIndex={-1}>
         {state.kind === 'loading' && <LoadingState />}
-        {state.kind === 'error' && <ErrorState message={state.message} onRetry={retry} />}
-        {order && <OrderPage order={order} onReportPayment={() => setScenario('payment-check')} />}
+        {state.kind === 'error' && <ErrorState message={state.message} badData={state.badData} onRetry={retry} />}
+        {order && <OrderPage order={order} onReportPayment={reportPayment} />}
       </main>
 
       <footer className={styles.footer}>
@@ -61,11 +71,16 @@ function LoadingState() {
   )
 }
 
-function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
+function ErrorState({ message, badData, onRetry }: { message: string; badData: boolean; onRetry: () => void }) {
   return (
     <div className={styles.error} role="alert">
       <h1 className={styles.errorTitle}>Не получилось загрузить заявку</h1>
-      <p className={styles.errorText}>Проверьте соединение и попробуйте ещё раз. Техническая причина: {message}</p>
+      <p className={styles.errorText}>
+        {badData
+          ? 'Данные заявки пришли с ошибкой, мы уже разбираемся. Попробуйте открыть страницу позже.'
+          : 'Проверьте соединение и попробуйте ещё раз.'}{' '}
+        Техническая причина: {message}
+      </p>
       <button type="button" className={styles.retry} onClick={onRetry}>
         Повторить
       </button>

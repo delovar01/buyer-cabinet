@@ -66,6 +66,11 @@
   transition: background-color 120ms;
 }
 
+.option:focus-visible {
+  /* синий акцент на тёмной полосе почти не виден, обводка светлая */
+  outline-color: #8fb0ff;
+}
+
 .option:hover {
   background: #2a2f38;
   color: #fff;

@@ -84,6 +84,8 @@ test.describe('кабинет покупателя', () => {
     await open(page)
     await page.getByRole('button', { name: 'Сообщить об оплате' }).click()
     await expect(page.locator('#status-headline')).toHaveText('Проверяем оплату')
+    // кнопка исчезла, фокус не теряется, а встаёт на новый заголовок
+    await expect(page.locator('#status-headline')).toBeFocused()
     await expect(page.getByTestId('invoice-card')).toContainText('Сумма счёта')
     await expect(page).toHaveURL(/\?demo=payment-check/)
   })

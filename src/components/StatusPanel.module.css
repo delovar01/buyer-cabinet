@@ -4,11 +4,15 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .body {
+  flex: 1;
   padding: 20px;
   display: grid;
+  align-content: start;
   gap: 10px;
 }
 
