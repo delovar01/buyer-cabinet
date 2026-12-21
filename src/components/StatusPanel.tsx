@@ -7,10 +7,12 @@ interface Props {
   view: StatusView
   invoiceHref: string | null
   invoiceFilename: string | null
+  /** Покупатель сообщает, что оплатил. В прототипе переключает демо на «Оплата проверяется». */
+  onReportPayment?: () => void
 }
 
 /** Главный блок страницы: что происходит сейчас, нужно ли что-то от покупателя и что будет дальше. */
-export function StatusPanel({ view, invoiceHref, invoiceFilename }: Props) {
+export function StatusPanel({ view, invoiceHref, invoiceFilename, onReportPayment }: Props) {
   return (
     <section className={styles.panel} aria-labelledby="status-headline" data-tone={view.tone}>
       <div className={styles.body}>
@@ -28,12 +30,19 @@ export function StatusPanel({ view, invoiceHref, invoiceFilename }: Props) {
               <p className={styles.actionTitle}>{view.action.title}</p>
               <p>{view.action.text}</p>
             </div>
-            {invoiceHref && invoiceFilename && (
-              <a className={styles.actionButton} href={invoiceHref} download={invoiceFilename}>
-                <Download size={16} aria-hidden />
-                Скачать счёт
-              </a>
-            )}
+            <div className={styles.actionButtons}>
+              {invoiceHref && invoiceFilename && (
+                <a className={styles.actionButton} href={invoiceHref} download={invoiceFilename}>
+                  <Download size={16} aria-hidden />
+                  Скачать счёт
+                </a>
+              )}
+              {view.action.canReportPayment && onReportPayment && (
+                <button type="button" className={styles.actionSecondary} onClick={onReportPayment}>
+                  Сообщить об оплате
+                </button>
+              )}
+            </div>
           </div>
         ) : (
           <p className={styles.noAction}>От вас сейчас ничего не нужно.</p>
@@ -50,7 +59,7 @@ export function StatusPanel({ view, invoiceHref, invoiceFilename }: Props) {
         )}
       </div>
 
-      <Stepper steps={view.steps} />
+      <Stepper steps={view.steps} finished={view.finished} />
     </section>
   )
 }

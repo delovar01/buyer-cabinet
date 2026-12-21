@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { getScenario, SCENARIOS, type ScenarioId } from '../demo/scenarios'
 import { loadOrder } from '../test/fixture'
-import { describePayment, describeStatus, pluralPositions } from './status'
+import { pluralPositions } from './format'
+import { describePayment, describeStatus } from './status'
 import { summarizeOrder } from './summary'
 
 function viewFor(id: ScenarioId) {
@@ -23,6 +24,28 @@ describe('describeStatus', () => {
     expect(states).toEqual(['done', 'done', 'current', 'upcoming', 'upcoming'])
   })
 
+  it('подбор отмечен пройденным частично, пока позиция 10 не подобрана', () => {
+    const matching = viewFor('invoice').steps[1]
+    expect(matching.partial).toBe(true)
+    expect(matching.note).toBe('9 из 10, позиция 10 ещё в подборе')
+    expect(viewFor('invoice').steps[0].partial).toBe(false)
+  })
+
+  it('отгруженный заказ с неподобранной позицией не считается законченным', () => {
+    const view = viewFor('shipped')
+    expect(view.finished).toBe(false)
+    expect(view.next).toMatch(/Позиция 10 ещё в подборе/)
+    expect(view.stageTone).toBe('info')
+  })
+
+  it('из состояния «счёт выставлен» можно сообщить об оплате', () => {
+    expect(viewFor('invoice').action?.canReportPayment).toBe(true)
+  })
+
+  it('значок обработки никогда не жёлтый: жёлтый цвет у оплаты и действия', () => {
+    for (const s of SCENARIOS) expect(viewFor(s.id).stageTone).not.toBe('attention')
+  })
+
   it.each(['received', 'matching', 'payment-check', 'assembling', 'shipped'] as const)(
     'в состоянии %s от покупателя ничего не требуется',
     (id) => {
@@ -33,7 +56,7 @@ describe('describeStatus', () => {
   it('пока оплата проверяется, этап прежний, а подпись меняется', () => {
     const view = viewFor('payment-check')
     expect(view.current.id).toBe('invoice_issued')
-    expect(view.steps[2].hint).toBe('Проверяем оплату')
+    expect(view.steps[2].note).toBe('Проверяем оплату')
     expect(view.payment.label).toBe('Оплата проверяется')
   })
 

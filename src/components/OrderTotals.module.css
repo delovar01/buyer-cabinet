@@ -64,6 +64,15 @@
   color: var(--text-2);
 }
 
+.warning {
+  background: var(--attention-soft);
+  border-color: var(--attention-border);
+}
+
+.warning .noteIcon {
+  color: var(--attention);
+}
+
 .note strong {
   color: var(--text);
 }

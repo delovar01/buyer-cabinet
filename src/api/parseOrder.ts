@@ -140,6 +140,23 @@ export function inferProcessingStatus(
   return 'received'
 }
 
+/**
+ * Этап и оплата должны друг другу не противоречить. Иначе страница написала бы
+ * «Оплата получена» при неоплаченном счёте или «Счёт выставлен» без счёта.
+ */
+function checkConsistency(processing: ProcessingStatus, payment: PaymentStatus, hasInvoice: boolean): void {
+  const afterInvoice = processing === 'invoice_issued' || processing === 'assembling' || processing === 'shipped'
+  if (afterInvoice && !hasInvoice) {
+    throw new OrderDataError(`Этап ${processing} требует выставленного счёта, а invoice пуст`)
+  }
+  if ((processing === 'assembling' || processing === 'shipped') && payment !== 'paid') {
+    throw new OrderDataError(`Этап ${processing} возможен только после оплаты, а paymentStatus = ${payment}`)
+  }
+  if (!hasInvoice && payment !== 'unpaid') {
+    throw new OrderDataError(`Оплата ${payment} без выставленного счёта`)
+  }
+}
+
 export function parseOrder(raw: unknown): Order {
   const o = obj(raw, 'order')
   if (!Array.isArray(o.items)) fail('items', 'массив')
@@ -153,6 +170,8 @@ export function parseOrder(raw: unknown): Order {
       ? inferProcessingStatus(paymentStatus, invoice !== null, matchedCount)
       : oneOf(o.processingStatus, PROCESSING_STATUSES, 'processingStatus')
 
+  checkConsistency(processingStatus, paymentStatus, invoice !== null)
+
   return {
     number: str(o.number, 'number'),
     processingStatus,
@@ -164,6 +183,5 @@ export function parseOrder(raw: unknown): Order {
     payer: parsePayer(o.payer),
     invoice,
     items,
-    processingNote: typeof o.processingNote === 'string' ? o.processingNote : undefined,
   }
 }

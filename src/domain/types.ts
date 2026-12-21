@@ -6,8 +6,6 @@
 
 export type PaymentStatus = 'unpaid' | 'pending' | 'paid'
 
-export type ItemStatus = 'matched' | 'pending'
-
 /**
  * Этап обработки заявки. Это отдельная ось от оплаты: заявка может быть
  * на этапе «счёт выставлен», а оплата при этом «не оплачен» или «проверяется».
@@ -26,6 +24,7 @@ export interface Payer {
 
 export interface Invoice {
   number: string
+  /** Имя файла в хранилище. Покупателю файл отдаём под номером счёта. */
   filename: string
   url: string
   isTraining: boolean
@@ -72,5 +71,4 @@ export interface Order {
   payer: Payer
   invoice: Invoice | null
   items: OrderItem[]
-  processingNote?: string
 }

@@ -4,27 +4,35 @@ import styles from './Stepper.module.css'
 
 const STATE_LABEL = { done: 'пройден', current: 'сейчас', upcoming: 'впереди' } as const
 
-export function Stepper({ steps }: { steps: StepView[] }) {
+interface Props {
+  steps: StepView[]
+  /** Заказ отгружен и все позиции обработаны: последний этап рисуем галочкой, а не «в процессе». */
+  finished: boolean
+}
+
+export function Stepper({ steps, finished }: Props) {
   return (
     <ol className={styles.steps} aria-label="Этапы обработки заявки">
       {steps.map((step, i) => {
-        // Последний этап, если до него дошли, это не «в процессе», а «готово».
-        const finished = step.state === 'current' && i === steps.length - 1
+        const isFinal = finished && step.state === 'current'
         return (
           <li
             key={step.id}
             className={styles.step}
             data-state={step.state}
-            data-finished={finished || undefined}
+            data-partial={step.partial || undefined}
+            data-finished={isFinal || undefined}
             aria-current={step.state === 'current' ? 'step' : undefined}
           >
             <span className={styles.marker} aria-hidden>
-              {step.state === 'done' || finished ? <Check size={14} strokeWidth={2.5} /> : i + 1}
+              {step.state === 'done' || isFinal ? <Check size={14} strokeWidth={2.5} /> : i + 1}
             </span>
             <span className={styles.text}>
               <span className={styles.title}>{step.title}</span>
-              <span className="visually-hidden">, этап {STATE_LABEL[step.state]}</span>
-              {step.state === 'current' && <span className={styles.hint}>{step.hint}</span>}
+              <span className="visually-hidden">
+                , этап {step.partial ? 'пройден частично' : STATE_LABEL[step.state]}
+              </span>
+              {step.note && <span className={styles.hint}>{step.note}</span>}
             </span>
           </li>
         )

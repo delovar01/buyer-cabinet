@@ -58,7 +58,7 @@ export function ItemsTable({ order, summary }: Props) {
         <tbody>
           {order.items.map((item) =>
             item.status === 'matched' ? (
-              <MatchedRow key={item.id} item={item} />
+              <MatchedRow key={item.id} item={item} shipped={order.processingStatus === 'shipped'} />
             ) : (
               <PendingRow
                 key={item.id}
@@ -85,7 +85,7 @@ function Quantity({ item }: { item: OrderItem }) {
   )
 }
 
-function MatchedRow({ item }: { item: MatchedItem }) {
+function MatchedRow({ item, shipped }: { item: MatchedItem; shipped: boolean }) {
   return (
     <tr className={styles.row} data-testid={`item-${item.id}`} data-status="matched">
       <td className={styles.colNo}>
@@ -101,10 +101,7 @@ function MatchedRow({ item }: { item: MatchedItem }) {
           <span>
             <span className={styles.tagStrong}>Подобрали</span>
             <span className={styles.supplierName}>{item.supplierName}</span>
-            <span className={styles.sku}>
-              <span className="visually-hidden">Артикул </span>
-              {item.supplierSku}
-            </span>
+            <span className={styles.sku}>арт. {item.supplierSku}</span>
           </span>
         </p>
       </td>
@@ -113,11 +110,16 @@ function MatchedRow({ item }: { item: MatchedItem }) {
         {formatKopecks(item.unitPriceKopecks)}
       </td>
       <td className={`${styles.colNum} ${styles.sum} num`} data-label="Сумма">
-        {/* сумму строки считаем из цены и количества, как и итог; lineTotalKopecks идёт в сверку */}
-        {formatKopecks(item.quantity * item.unitPriceKopecks)}
+        {formatKopecks(item.lineTotalKopecks)}
       </td>
       <td className={styles.colEta} data-label="Отгрузка">
-        {item.shippingEta ? formatEta(item.shippingEta) : <span className={styles.muted}>Уточним</span>}
+        {shipped ? (
+          'Отгружено'
+        ) : item.shippingEta ? (
+          formatEta(item.shippingEta)
+        ) : (
+          <span className={styles.muted}>Уточним</span>
+        )}
       </td>
     </tr>
   )

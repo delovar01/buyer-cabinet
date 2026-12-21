@@ -80,6 +80,21 @@ test.describe('кабинет покупателя', () => {
     })
   }
 
+  test('«Сообщить об оплате» переводит заявку в проверку оплаты', async ({ page }) => {
+    await open(page)
+    await page.getByRole('button', { name: 'Сообщить об оплате' }).click()
+    await expect(page.locator('#status-headline')).toHaveText('Проверяем оплату')
+    await expect(page.getByTestId('invoice-card')).toContainText('Сумма счёта')
+    await expect(page).toHaveURL(/\?demo=payment-check/)
+  })
+
+  test('подбор отмечен пройденным частично', async ({ page }) => {
+    await open(page)
+    await expect(page.getByRole('list', { name: 'Этапы обработки заявки' })).toContainText(
+      '9 из 10, позиция 10 ещё в подборе',
+    )
+  })
+
   test('переключатель демо меняет состояние, кнопка «назад» возвращает', async ({ page }) => {
     await open(page)
     await page

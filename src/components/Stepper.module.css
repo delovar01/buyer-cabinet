@@ -58,6 +58,12 @@
   color: #fff;
 }
 
+/* Частично пройденный этап: галочка остаётся, но без заливки, подпись синяя. */
+.step[data-partial] .marker {
+  background: var(--surface);
+  color: var(--accent);
+}
+
 .step[data-finished] .marker {
   border-color: var(--success);
   background: var(--success);

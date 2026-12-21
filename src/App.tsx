@@ -4,6 +4,7 @@ import { useOrder } from './api/useOrder'
 import styles from './App.module.css'
 import { DemoBar } from './components/DemoBar'
 import { OrderPage } from './components/OrderPage'
+import { initials } from './domain/format'
 import { getScenario } from './demo/scenarios'
 import { useScenario } from './demo/useScenario'
 
@@ -28,7 +29,7 @@ export default function App() {
           {order && (
             <span className={styles.account}>
               <span className={styles.avatar} aria-hidden>
-                УП
+                {initials(order.payer.name)}
               </span>
               <span className={styles.accountName}>{order.payer.name}</span>
             </span>
@@ -39,7 +40,7 @@ export default function App() {
       <main className={styles.main}>
         {state.kind === 'loading' && <LoadingState />}
         {state.kind === 'error' && <ErrorState message={state.message} onRetry={retry} />}
-        {order && <OrderPage order={order} />}
+        {order && <OrderPage order={order} onReportPayment={() => setScenario('payment-check')} />}
       </main>
 
       <footer className={styles.footer}>

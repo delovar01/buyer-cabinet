@@ -53,9 +53,9 @@
 }
 
 /*
- * Телефон: статус, счёт, позиции, реквизиты, всё в одну колонку.
+ * Телефон: статус, счёт с реквизитами, позиции, всё в одну колонку.
  * Компьютер: статус и счёт рядом наверху, таблица позиций на всю ширину,
- * чтобы длинным названиям хватало места, реквизиты внизу.
+ * чтобы длинным названиям хватало места.
  */
 .layout {
   display: grid;
@@ -63,8 +63,7 @@
   grid-template-areas:
     'status'
     'invoice'
-    'items'
-    'payer';
+    'items';
 }
 
 .status {
@@ -78,17 +77,13 @@
   grid-area: items;
   min-width: 0;
 }
-.payer {
-  grid-area: payer;
-}
 
 @media (min-width: 1024px) {
   .layout {
     grid-template-columns: minmax(0, 1fr) 320px;
     grid-template-areas:
       'status invoice'
-      'items items'
-      'payer payer';
+      'items items';
     align-items: start;
   }
 }

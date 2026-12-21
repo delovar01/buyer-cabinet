@@ -132,17 +132,11 @@
 }
 
 .sku {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 0 6px;
-  border-radius: 4px;
+  display: block;
+  margin-top: 1px;
   font-size: 12px;
-  line-height: 20px;
   font-variant-numeric: tabular-nums;
   color: var(--text-3);
-  background: var(--surface-muted);
-  border: 1px solid var(--border);
-  white-space: nowrap;
 }
 
 /* Позиция без подбора: нет ни нуля, ни красного. Пунктир и спокойный синий значат «в работе». */
@@ -306,5 +300,18 @@
   }
   .row > :nth-child(6) {
     grid-column: 5;
+  }
+}
+
+/* Узкий телефон (320–419 px): три суммы в ряд не влезают, ставим их два на два. */
+@media (max-width: 419px) {
+  .row {
+    grid-template-columns: 24px repeat(2, minmax(0, 1fr));
+  }
+  .row > :nth-child(5) {
+    grid-column: 2;
+  }
+  .row > :nth-child(6) {
+    grid-column: 3;
   }
 }

@@ -42,6 +42,33 @@ describe('страница заявки', () => {
     expect(link).toHaveAttribute('download', 'DEMO-853933.pdf')
   })
 
+  it('реквизиты плательщика стоят в карточке счёта', async () => {
+    render(<App />)
+    const card = await screen.findByTestId('invoice-card')
+    const payer = within(card).getByRole('region', { name: 'Плательщик' })
+    expect(payer).toHaveTextContent('ООО Учебный покупатель')
+    expect(payer).toHaveTextContent('000000000')
+  })
+
+  it('«Сообщить об оплате» переводит заявку в «Проверяем оплату»', async () => {
+    render(<App />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Сообщить об оплате' }))
+    expect(screen.getByRole('heading', { name: 'Проверяем оплату' })).toBeInTheDocument()
+    expect(within(screen.getByTestId('invoice-card')).getByText('Сумма счёта')).toBeInTheDocument()
+  })
+
+  it('если суммы не сходятся, покупатель видит предупреждение', async () => {
+    const broken = structuredClone(rawOrder) as { totalKopecks: number }
+    broken.totalKopecks += 100
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify(broken))),
+    )
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    render(<App />)
+    expect(await screen.findByTestId('totals-mismatch')).toHaveTextContent('Сумма уточняется')
+  })
+
   it('переключатель демо меняет состояние и адрес', async () => {
     render(<App />)
     await screen.findByRole('heading', { level: 1 })

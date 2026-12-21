@@ -4,21 +4,21 @@ import type { MatchedItem, Order, OrderItem, PendingItem } from './types'
 export interface OrderSummary {
   matched: MatchedItem[]
   pending: PendingItem[]
-  /** Сумма по подобранным позициям, посчитанная заново из строк, в копейках. */
+  /** Итог по подобранным позициям, который показываем покупателю: сумма с сервера, в копейках. */
   pricedTotalKopecks: number
-  /** Расхождения между тем, что прислал сервер, и пересчётом. В учебных данных их нет. */
+  /** Тот же итог, пересчитанный в браузере из цены и количества. Нужен только для сверки. */
+  recalculatedKopecks: number
+  /** Расхождения между данными сервера и пересчётом. В учебных данных их нет. */
   issues: string[]
-  /** Сроки отгрузки: какой срок и у скольких позиций, в порядке появления. */
-  shippingGroups: { eta: string; count: number }[]
 }
 
 export const isMatched = (item: OrderItem): item is MatchedItem => item.status === 'matched'
 export const isPending = (item: OrderItem): item is PendingItem => item.status === 'pending'
 
 /**
- * Итог считаем сами из строк, а сумму с сервера используем как сверку.
- * Если они разошлись, показываем пересчитанную и пишем в консоль:
- * покупатель не должен видеть итог, который не сходится со строками.
+ * Суммы, которые видит покупатель, берутся с сервера: они же стоят в счёте.
+ * Браузер пересчитывает их сам и сверяет. Если что-то не сошлось, страница
+ * не подменяет цифры молча, а показывает предупреждение (см. OrderTotals).
  */
 export function summarizeOrder(order: Order): OrderSummary {
   const matched = order.items.filter(isMatched)
@@ -34,10 +34,10 @@ export function summarizeOrder(order: Order): OrderSummary {
     }
   }
 
-  const pricedTotalKopecks = sumKopecks(matched.map((i) => i.quantity * i.unitPriceKopecks))
+  const recalculatedKopecks = sumKopecks(matched.map((i) => i.quantity * i.unitPriceKopecks))
 
-  if (pricedTotalKopecks !== order.totalKopecks) {
-    issues.push(`Итог по строкам ${pricedTotalKopecks}, а в данных ${order.totalKopecks}`)
+  if (recalculatedKopecks !== order.totalKopecks) {
+    issues.push(`Итог по строкам ${recalculatedKopecks}, а в данных ${order.totalKopecks}`)
   }
   if (matched.length !== order.processedCount) {
     issues.push(`Подобрано ${matched.length} позиций, а в данных processedCount = ${order.processedCount}`)
@@ -46,11 +46,5 @@ export function summarizeOrder(order: Order): OrderSummary {
     issues.push(`Позиций ${order.items.length}, а в данных totalCount = ${order.totalCount}`)
   }
 
-  const groups = new Map<string, number>()
-  for (const item of matched) {
-    if (item.shippingEta) groups.set(item.shippingEta, (groups.get(item.shippingEta) ?? 0) + 1)
-  }
-  const shippingGroups = [...groups].map(([eta, count]) => ({ eta, count }))
-
-  return { matched, pending, pricedTotalKopecks, issues, shippingGroups }
+  return { matched, pending, pricedTotalKopecks: order.totalKopecks, recalculatedKopecks, issues }
 }

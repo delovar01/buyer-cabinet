@@ -22,25 +22,21 @@ describe('summarizeOrder', () => {
     }
   })
 
-  it('группирует сроки отгрузки', () => {
-    expect(summarizeOrder(loadOrder()).shippingGroups).toEqual([
-      { eta: '2-3 рабочих дня после оплаты', count: 7 },
-      { eta: '5-7 рабочих дней после оплаты', count: 2 },
-    ])
-  })
-
   it('замечает, если сумма строки не сходится с ценой и количеством', () => {
     const order = loadOrder()
     const first = order.items[0] as MatchedItem
     first.lineTotalKopecks += 100
     const summary = summarizeOrder(order)
-    // итог считается из цены и количества, поэтому не меняется
-    expect(summary.pricedTotalKopecks).toBe(13_178_600)
+    // показываем сумму сервера, пересчёт не меняется, расхождение попадает в issues
+    expect(summary.recalculatedKopecks).toBe(13_178_600)
     expect(summary.issues[0]).toMatch(/Позиция 1/)
   })
 
   it('замечает, если итог с сервера не сходится со строками', () => {
     const order = { ...loadOrder(), totalKopecks: 13_178_500 }
-    expect(summarizeOrder(order).issues).toHaveLength(1)
+    const summary = summarizeOrder(order)
+    expect(summary.issues).toHaveLength(1)
+    // цифру не подменяем: покупатель видит то же, что в счёте, и предупреждение
+    expect(summary.pricedTotalKopecks).toBe(13_178_500)
   })
 })

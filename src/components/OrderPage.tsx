@@ -7,10 +7,15 @@ import { Chip } from './Chip'
 import { InvoiceCard } from './InvoiceCard'
 import { ItemsTable } from './ItemsTable'
 import styles from './OrderPage.module.css'
-import { PayerCard } from './PayerCard'
 import { StatusPanel } from './StatusPanel'
 
-export function OrderPage({ order }: { order: Order }) {
+interface Props {
+  order: Order
+  /** Покупатель сообщил об оплате. В прототипе это переход демо на «Оплата проверяется». */
+  onReportPayment?: () => void
+}
+
+export function OrderPage({ order, onReportPayment }: Props) {
   const summary = useMemo(() => summarizeOrder(order), [order])
   const view = useMemo(() => describeStatus(order, summary), [order, summary])
 
@@ -25,6 +30,8 @@ export function OrderPage({ order }: { order: Order }) {
   }, [order.number, view.headline])
 
   const invoiceHref = order.invoice ? resolveAssetUrl(order.invoice.url) : null
+  // Файл покупатель сохраняет под номером счёта, а не под техническим именем
+  // из хранилища (invoice.filename = invoice-demo.pdf): так его проще найти в загрузках.
   const invoiceFilename = order.invoice ? `${order.invoice.number}.pdf` : null
 
   return (
@@ -42,7 +49,7 @@ export function OrderPage({ order }: { order: Order }) {
           <div>
             <dt>Обработка</dt>
             <dd>
-              <Chip tone={view.tone}>{view.current.title}</Chip>
+              <Chip tone={view.stageTone}>{view.current.title}</Chip>
             </dd>
           </div>
           <div>
@@ -56,7 +63,12 @@ export function OrderPage({ order }: { order: Order }) {
 
       <div className={styles.layout}>
         <div className={styles.status}>
-          <StatusPanel view={view} invoiceHref={invoiceHref} invoiceFilename={invoiceFilename} />
+          <StatusPanel
+            view={view}
+            invoiceHref={invoiceHref}
+            invoiceFilename={invoiceFilename}
+            onReportPayment={onReportPayment}
+          />
         </div>
         <div className={styles.invoice}>
           <InvoiceCard
@@ -69,9 +81,6 @@ export function OrderPage({ order }: { order: Order }) {
         </div>
         <div className={styles.items}>
           <ItemsTable order={order} summary={summary} />
-        </div>
-        <div className={styles.payer}>
-          <PayerCard payer={order.payer} />
         </div>
       </div>
     </div>

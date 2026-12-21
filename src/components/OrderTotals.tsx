@@ -1,6 +1,6 @@
-import { Info } from 'lucide-react'
+import { CircleAlert, Info } from 'lucide-react'
 import { formatKopecks } from '../domain/money'
-import { pluralPositions } from '../domain/status'
+import { pluralPositions } from '../domain/format'
 import type { OrderSummary } from '../domain/summary'
 import type { Order } from '../domain/types'
 import styles from './OrderTotals.module.css'
@@ -11,11 +11,12 @@ interface Props {
 }
 
 /**
- * Итог считаем только по позициям с ценой. Позиции без подбора перечислены
- * отдельно и словами объяснено, почему итог ещё может вырасти.
+ * Итог показываем только по позициям с ценой. Позиции без подбора перечислены
+ * отдельно, и словами объяснено, почему итог ещё может вырасти. Если пересчёт
+ * в браузере не сошёлся с данными сервера, сумму не подменяем, а предупреждаем.
  */
 export function OrderTotals({ order, summary }: Props) {
-  const { matched, pending, pricedTotalKopecks } = summary
+  const { matched, pending, pricedTotalKopecks, issues } = summary
 
   if (matched.length === 0) {
     return (
@@ -55,6 +56,16 @@ export function OrderTotals({ order, summary }: Props) {
           </div>
         ))}
       </dl>
+
+      {issues.length > 0 && (
+        <p className={`${styles.note} ${styles.warning}`} role="alert" data-testid="totals-mismatch">
+          <CircleAlert size={16} aria-hidden className={styles.noteIcon} />
+          <span>
+            <strong>Сумма уточняется.</strong> Цены в строках не сходятся с итогом, менеджер перепроверяет расчёт.
+            Пожалуйста, не оплачивайте счёт, пока мы не подтвердим сумму.
+          </span>
+        </p>
+      )}
 
       {pending.length > 0 && (
         <p className={styles.note}>

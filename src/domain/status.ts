@@ -1,12 +1,13 @@
+import { pluralPositions } from './format'
 import { formatKopecks } from './money'
 import type { OrderSummary } from './summary'
 import type { Order, PaymentStatus, ProcessingStatus } from './types'
 
 /**
- * Статусы глазами покупателя. Внутри у менеджеров этапов больше
- * (проверка, запрос поставщикам, согласование цен), но покупателю важно
- * пять вещей: приняли ли заявку, нашли ли товары, сколько платить,
- * собирают ли заказ и когда он уедет. Оплата идёт отдельной осью.
+ * Статусы глазами покупателя. У менеджеров внутри этапов больше
+ * (проверка, запросы поставщикам, согласование цен), а покупатель хочет знать
+ * другое: приняли ли заявку, нашли ли товары, сколько платить, собирают ли
+ * заказ и уехал ли он. Оплата идёт отдельной осью.
  */
 
 export type Tone = 'neutral' | 'info' | 'attention' | 'success'
@@ -15,7 +16,7 @@ export type StepState = 'done' | 'current' | 'upcoming'
 export interface Stage {
   id: ProcessingStatus
   title: string
-  /** Кто сейчас действует на этом этапе: мы или покупатель. */
+  /** Что происходит, пока заявка на этом этапе. */
   hint: string
 }
 
@@ -29,23 +30,37 @@ export const STAGES: readonly Stage[] = [
 
 export interface StepView extends Stage {
   state: StepState
+  /**
+   * Этап пройден, но не целиком: например, счёт выставили на 9 позиций,
+   * а десятую ещё ищут. Такой этап рисуем иначе и подписываем.
+   */
+  partial: boolean
+  /** Подпись под этапом. У текущего это hint, у частично пройденного пояснение. */
+  note: string | null
 }
 
 export interface BuyerAction {
   title: string
   text: string
+  /** Можно ли сообщить об оплате прямо со страницы (переводит заявку в «Оплата проверяется»). */
+  canReportPayment: boolean
 }
 
 export interface StatusView {
   steps: StepView[]
   current: Stage
+  /** Цвет блока «Сейчас». Жёлтый только когда ход за покупателем. */
   tone: Tone
+  /** Цвет значка «Обработка» в шапке. Жёлтый цвет отдан оплате, тут его нет. */
+  stageTone: Tone
   headline: string
   description: string
   /** Что нужно сделать покупателю. null, если сейчас ход за нами. */
   action: BuyerAction | null
   next: string | null
   payment: PaymentView
+  /** Все позиции обработаны и заказ отгружен: процесс закончен. */
+  finished: boolean
 }
 
 export interface PaymentView {
@@ -64,31 +79,42 @@ export function describePayment(status: PaymentStatus, hasInvoice: boolean): Pay
   return { label: 'Не оплачен', tone: 'attention' }
 }
 
-export function pluralPositions(n: number): string {
-  const mod10 = n % 10
-  const mod100 = n % 100
-  // неразрывный пробел, чтобы число не отрывалось от слова при переносе
-  if (mod10 === 1 && mod100 !== 11) return `${n} позиция`
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} позиции`
-  return `${n} позиций`
-}
-
 export function describeStatus(order: Order, summary: OrderSummary): StatusView {
   const index = stageIndex(order.processingStatus)
-  // Пока оплата проверяется, этап тот же, но подпись должна говорить правду.
-  const paymentInReview = order.processingStatus === 'invoice_issued' && order.paymentStatus === 'pending'
-  const steps: StepView[] = STAGES.map((stage, i) => ({
-    ...stage,
-    hint: paymentInReview && i === index ? 'Проверяем оплату' : stage.hint,
-    state: i < index ? 'done' : i === index ? 'current' : 'upcoming',
-  }))
-  const payment = describePayment(order.paymentStatus, order.invoice !== null)
+  const matchingIndex = stageIndex('matching')
   const matched = summary.matched.length
   const total = order.items.length
+  const pendingIds = summary.pending.map((p) => p.id)
+  const pendingLabel = pendingIds.length === 1 ? `позиция ${pendingIds[0]}` : `позиции ${pendingIds.join(', ')}`
+  const finished = order.processingStatus === 'shipped' && pendingIds.length === 0
+  // Пока оплата проверяется, этап тот же, но подпись должна говорить правду.
+  const paymentInReview = order.processingStatus === 'invoice_issued' && order.paymentStatus === 'pending'
+
+  const steps: StepView[] = STAGES.map((stage, i) => {
+    const state: StepState = i < index ? 'done' : i === index ? 'current' : 'upcoming'
+    const partial = i === matchingIndex && state === 'done' && pendingIds.length > 0
+    let note: string | null = null
+    if (state === 'current') note = paymentInReview ? 'Проверяем оплату' : stage.hint
+    if (partial) note = `${matched} из ${total}, ${pendingLabel} ещё в подборе`
+    return { ...stage, state, partial, note }
+  })
+
+  const payment = describePayment(order.paymentStatus, order.invoice !== null)
   const sum = formatKopecks(summary.pricedTotalKopecks)
   const invoiceNo = order.invoice?.number ?? ''
+  // Хвост про неподобранные позиции: пока он есть, процесс не закончен ни на каком этапе.
+  const pendingTail =
+    pendingIds.length > 0
+      ? ` ${pendingLabel[0].toUpperCase()}${pendingLabel.slice(1)} ещё в подборе: цену и отдельный счёт пришлём сюда.`
+      : ''
 
-  const base = { steps, current: STAGES[index], payment }
+  const base = {
+    steps,
+    current: STAGES[index],
+    payment,
+    finished,
+    stageTone: (finished ? 'success' : 'info') as Tone,
+  }
 
   switch (order.processingStatus) {
     case 'received':
@@ -115,21 +141,22 @@ export function describeStatus(order: Order, summary: OrderSummary): StatusView 
           ...base,
           tone: 'info',
           headline: 'Проверяем оплату',
-          description: `Платёж по счёту ${invoiceNo} на ${sum} поступил в обработку. Ждём подтверждения от банка.`,
+          description: `Вы сообщили об оплате счёта ${invoiceNo} на ${sum}. Ждём, когда деньги поступят на наш расчётный счёт.`,
           action: null,
-          next: 'Как только банк подтвердит оплату, начнём собирать заказ.',
+          next: 'Как только платёж зачислят, начнём собирать заказ. Платить повторно не нужно.',
         }
       }
       return {
         ...base,
         tone: 'attention',
         headline: 'Счёт готов, ждём оплату',
-        description: `Выставили счёт ${invoiceNo} на ${pluralPositions(matched)} на сумму ${sum}.`,
+        description: `Счёт ${invoiceNo}: ${pluralPositions(matched)} на ${sum}.`,
         action: {
           title: 'Оплатите счёт',
-          text: 'Скачайте счёт и передайте его в бухгалтерию. Сборку начнём, когда оплата поступит.',
+          text: 'Скачайте счёт и передайте его в бухгалтерию. Когда оплатите, сообщите нам, чтобы мы быстрее нашли платёж.',
+          canReportPayment: true,
         },
-        next: 'После оплаты соберём заказ и сообщим об отгрузке.',
+        next: `После оплаты соберём заказ и сообщим об отгрузке.${pendingTail}`,
       }
     case 'assembling':
       return {
@@ -138,7 +165,7 @@ export function describeStatus(order: Order, summary: OrderSummary): StatusView 
         headline: 'Оплата получена, собираем заказ',
         description: `Комплектуем ${pluralPositions(matched)} по счёту ${invoiceNo}. Сроки отгрузки считаются от даты оплаты.`,
         action: null,
-        next: 'Сообщим, когда заказ будет отгружен.',
+        next: `Сообщим, когда заказ будет отгружен.${pendingTail}`,
       }
     case 'shipped':
       return {
@@ -147,7 +174,7 @@ export function describeStatus(order: Order, summary: OrderSummary): StatusView 
         headline: 'Заказ отгружен',
         description: `${pluralPositions(matched)} по счёту ${invoiceNo} переданы в доставку.`,
         action: null,
-        next: null,
+        next: pendingTail ? pendingTail.trim() : null,
       }
   }
 }

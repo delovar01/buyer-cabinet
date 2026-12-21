@@ -32,5 +32,7 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 900 }, channel },
     },
     { name: 'mobile', use: { ...devices['Pixel 7'], channel } },
+    // самый узкий телефон, на котором страница должна жить без горизонтальной прокрутки
+    { name: 'phone-320', use: { ...devices['Pixel 7'], viewport: { width: 320, height: 640 }, channel } },
   ],
 })

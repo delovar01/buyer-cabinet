@@ -1,9 +1,11 @@
 import { Download, ExternalLink, FileText } from 'lucide-react'
+import { pluralPositions } from '../domain/format'
 import { formatKopecks } from '../domain/money'
 import type { PaymentView } from '../domain/status'
 import type { OrderSummary } from '../domain/summary'
-import type { Order } from '../domain/types'
+import type { Order, PaymentStatus } from '../domain/types'
 import { Chip } from './Chip'
+import { PayerDetails } from './PayerDetails'
 import styles from './SideCard.module.css'
 
 interface Props {
@@ -14,9 +16,21 @@ interface Props {
   invoiceFilename: string | null
 }
 
+const AMOUNT_LABEL: Record<PaymentStatus, string> = {
+  unpaid: 'К оплате',
+  // покупатель уже заплатил: «К оплате» и яркая кнопка подталкивали бы заплатить второй раз
+  pending: 'Сумма счёта',
+  paid: 'Оплачено',
+}
+
+/**
+ * Счёт и реквизиты плательщика в одной карточке: бухгалтерии они нужны вместе,
+ * и на телефоне карточка стоит сразу под статусом.
+ */
 export function InvoiceCard({ order, summary, payment, invoiceHref, invoiceFilename }: Props) {
   const { invoice } = order
-  const hasPrices = summary.matched.length > 0
+  const matched = summary.matched.length
+  const total = order.items.length
 
   return (
     <section className={styles.card} aria-labelledby="invoice-title" data-testid="invoice-card">
@@ -32,15 +46,19 @@ export function InvoiceCard({ order, summary, payment, invoiceHref, invoiceFilen
         {invoice && invoiceHref && invoiceFilename ? (
           <>
             <div>
-              <p className={styles.label}>{order.paymentStatus === 'paid' ? 'Оплачено' : 'К оплате'}</p>
+              <p className={styles.label}>{AMOUNT_LABEL[order.paymentStatus]}</p>
               <p className={`${styles.amount} num`}>{formatKopecks(summary.pricedTotalKopecks)}</p>
               <p className={styles.muted}>
-                За {summary.matched.length} из {order.items.length} позиций
+                {pluralPositions(matched)} из {total}
                 {summary.pending.length > 0 && ', остальные войдут в отдельный счёт после подбора'}
               </p>
             </div>
             <div className={styles.actions}>
-              <a className={styles.primary} href={invoiceHref} download={invoiceFilename}>
+              <a
+                className={order.paymentStatus === 'unpaid' ? styles.primary : styles.secondaryWide}
+                href={invoiceHref}
+                download={invoiceFilename}
+              >
                 <Download size={16} aria-hidden />
                 Скачать счёт, PDF
               </a>
@@ -55,23 +73,25 @@ export function InvoiceCard({ order, summary, payment, invoiceHref, invoiceFilen
           </>
         ) : (
           <>
-            {hasPrices && (
+            {matched > 0 && (
               <div>
                 <p className={styles.label}>Предварительно</p>
                 <p className={`${styles.amount} num`}>{formatKopecks(summary.pricedTotalKopecks)}</p>
                 <p className={styles.muted}>
-                  За {summary.matched.length} из {order.items.length} подобранных позиций
+                  За {pluralPositions(matched)} из {total}, которые уже подобрали
                 </p>
               </div>
             )}
             <p className={styles.placeholder}>
-              {hasPrices
+              {matched > 0
                 ? 'Счёт выставим на подобранные позиции. Он появится здесь, и его можно будет скачать.'
                 : 'Счёт появится здесь после подбора товаров.'}
             </p>
           </>
         )}
       </div>
+
+      <PayerDetails payer={order.payer} />
     </section>
   )
 }

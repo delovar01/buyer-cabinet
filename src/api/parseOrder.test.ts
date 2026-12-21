@@ -45,6 +45,23 @@ describe('parseOrder', () => {
   })
 })
 
+describe('согласованность этапа и оплаты', () => {
+  it.each([
+    ['сборка без оплаты', { processingStatus: 'assembling', paymentStatus: 'unpaid' }],
+    ['отгрузка без оплаты', { processingStatus: 'shipped', paymentStatus: 'pending' }],
+    ['«счёт выставлен» без счёта', { processingStatus: 'invoice_issued', invoice: null }],
+    ['оплата без счёта', { processingStatus: 'matching', invoice: null, paymentStatus: 'paid' }],
+  ])('отклоняет: %s', (_name, patch) => {
+    expect(() => parseOrder({ ...clone(), ...patch })).toThrow(OrderDataError)
+  })
+
+  it('принимает согласованное состояние', () => {
+    expect(parseOrder({ ...clone(), processingStatus: 'shipped', paymentStatus: 'paid' }).processingStatus).toBe(
+      'shipped',
+    )
+  })
+})
+
 describe('inferProcessingStatus', () => {
   it.each([
     ['paid', true, 9, 'assembling'],

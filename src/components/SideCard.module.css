@@ -57,7 +57,8 @@
 }
 
 .primary,
-.secondary {
+.secondary,
+.secondaryWide {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -106,6 +107,35 @@
   color: var(--text-3);
 }
 
+.secondaryWide {
+  height: 40px;
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+}
+
+.secondaryWide:hover {
+  border-color: var(--text-3);
+}
+
+.payer {
+  display: grid;
+  gap: 8px;
+  padding: 14px 18px 18px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-muted);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.subtitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
 .payerName {
   font-weight: 600;
 }
@@ -130,16 +160,4 @@
 .details dd {
   margin: 0;
   overflow-wrap: anywhere;
-}
-
-/* На широком экране реквизиты стоят в ряд, карточка идёт на всю ширину внизу страницы. */
-@media (min-width: 1024px) {
-  .details {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-  }
-  .details > div {
-    grid-template-columns: 1fr;
-    gap: 2px;
-  }
 }
