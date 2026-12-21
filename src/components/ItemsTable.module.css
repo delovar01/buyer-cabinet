@@ -270,6 +270,7 @@
     text-align: left !important;
     white-space: normal;
     display: grid;
+    align-content: start;
     gap: 1px;
   }
 
@@ -295,5 +296,15 @@
   }
   .row > :nth-child(6) {
     grid-column: 2 / -1;
+  }
+}
+
+/* Планшет: места хватает, срок отгрузки встаёт в тот же ряд, что цена и сумма. */
+@media (min-width: 600px) and (max-width: 899px) {
+  .row {
+    grid-template-columns: 24px repeat(3, minmax(0, 1fr)) minmax(0, 1.4fr);
+  }
+  .row > :nth-child(6) {
+    grid-column: 5;
   }
 }
