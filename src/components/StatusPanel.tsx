@@ -14,10 +14,10 @@ interface Props {
 /** Главный блок страницы: что происходит сейчас, нужно ли что-то от покупателя и что будет дальше. */
 export function StatusPanel({ view, invoiceHref, invoiceFilename, onReportPayment }: Props) {
   return (
-    <section className={styles.panel} aria-labelledby="status-headline" data-tone={view.tone}>
+    <section className={styles.panel} aria-labelledby="status-headline">
       <div className={styles.body}>
         <p className={styles.overline}>Сейчас</p>
-        <h2 id="status-headline" className={styles.headline}>
+        <h2 id="status-headline" className={styles.headline} tabIndex={-1}>
           {view.headline}
         </h2>
         <p className={styles.description}>{view.description}</p>
@@ -31,7 +31,7 @@ export function StatusPanel({ view, invoiceHref, invoiceFilename, onReportPaymen
               <p>{view.action.text}</p>
             </div>
             <div className={styles.actionButtons}>
-              {invoiceHref && invoiceFilename && (
+              {view.action.canReportPayment && invoiceHref && invoiceFilename && (
                 <a className={styles.actionButton} href={invoiceHref} download={invoiceFilename}>
                   <Download size={16} aria-hidden />
                   Скачать счёт

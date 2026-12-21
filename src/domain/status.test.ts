@@ -26,9 +26,9 @@ describe('describeStatus', () => {
 
   it('подбор отмечен пройденным частично, пока позиция 10 не подобрана', () => {
     const matching = viewFor('invoice').steps[1]
-    expect(matching.partial).toBe(true)
-    expect(matching.note).toBe('9 из 10, позиция 10 ещё в подборе')
-    expect(viewFor('invoice').steps[0].partial).toBe(false)
+    expect(matching?.partial).toBe(true)
+    expect(matching?.note).toBe('9 из 10, позиция 10 ещё в подборе')
+    expect(viewFor('invoice').steps[0]?.partial).toBe(false)
   })
 
   it('отгруженный заказ с неподобранной позицией не считается законченным', () => {
@@ -53,10 +53,26 @@ describe('describeStatus', () => {
     },
   )
 
+  it('счёт оплачен, а сборка не началась: оплату больше не просим', () => {
+    const order = { ...loadOrder(), paymentStatus: 'paid' as const }
+    const view = describeStatus(order, summarizeOrder(order))
+    expect(view.current.id).toBe('invoice_issued')
+    expect(view.action).toBeNull()
+    expect(view.headline).toBe('Оплата получена')
+    expect(view.steps[2]?.note).toBe('Оплата получена')
+  })
+
+  it('если суммы не сходятся, оплату не просим, а просим подождать', () => {
+    const order = { ...loadOrder(), totalKopecks: 13_178_500 }
+    const view = describeStatus(order, summarizeOrder(order))
+    expect(view.action?.title).toBe('Подождите с оплатой')
+    expect(view.action?.canReportPayment).toBe(false)
+  })
+
   it('пока оплата проверяется, этап прежний, а подпись меняется', () => {
     const view = viewFor('payment-check')
     expect(view.current.id).toBe('invoice_issued')
-    expect(view.steps[2].note).toBe('Проверяем оплату')
+    expect(view.steps[2]?.note).toBe('Проверяем оплату')
     expect(view.payment.label).toBe('Оплата проверяется')
   })
 

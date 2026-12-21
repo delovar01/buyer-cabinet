@@ -59,6 +59,12 @@ function int(value: unknown, path: string, min = 0): number {
   return value
 }
 
+/** Количество: положительное конечное число, дробное допустимо (метры, килограммы). */
+function quantity(value: unknown, path: string): number {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) fail(path, 'положительное число')
+  return value
+}
+
 function oneOf<T extends string>(value: unknown, options: readonly T[], path: string): T {
   if (typeof value !== 'string' || !options.includes(value as T)) fail(path, options.join(' | '))
   return value as T
@@ -82,7 +88,6 @@ function parseInvoice(value: unknown): Invoice | null {
   const inv = obj(value, 'invoice')
   return {
     number: str(inv.number, 'invoice.number'),
-    filename: str(inv.filename, 'invoice.filename'),
     url: str(inv.url, 'invoice.url'),
     isTraining: bool(inv.isTraining, 'invoice.isTraining'),
     note: typeof inv.note === 'string' ? inv.note : '',
@@ -95,7 +100,7 @@ function parseItem(value: unknown, index: number): OrderItem {
   const base = {
     id: int(it.id, `${path}.id`, 1),
     clientName: str(it.clientName, `${path}.clientName`),
-    quantity: int(it.quantity, `${path}.quantity`, 1),
+    quantity: quantity(it.quantity, `${path}.quantity`),
     unit: str(it.unit, `${path}.unit`),
   }
   const status = oneOf(it.status, ['matched', 'pending'] as const, `${path}.status`)
@@ -151,6 +156,9 @@ function checkConsistency(processing: ProcessingStatus, payment: PaymentStatus, 
   }
   if ((processing === 'assembling' || processing === 'shipped') && payment !== 'paid') {
     throw new OrderDataError(`Этап ${processing} возможен только после оплаты, а paymentStatus = ${payment}`)
+  }
+  if (hasInvoice && (processing === 'received' || processing === 'matching')) {
+    throw new OrderDataError(`На этапе ${processing} счёта ещё не может быть, а invoice заполнен`)
   }
   if (!hasInvoice && payment !== 'unpaid') {
     throw new OrderDataError(`Оплата ${payment} без выставленного счёта`)

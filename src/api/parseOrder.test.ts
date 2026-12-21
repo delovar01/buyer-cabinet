@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { loadOrder, rawOrder } from '../test/fixture'
 import { inferProcessingStatus, OrderDataError, parseOrder } from './parseOrder'
 
-const clone = () => structuredClone(rawOrder) as Record<string, unknown> & { items: Record<string, unknown>[] }
+const clone = () =>
+  structuredClone(rawOrder) as Record<string, unknown> & {
+    items: [Record<string, unknown>, ...Record<string, unknown>[]]
+  }
 
 describe('parseOrder', () => {
   it('принимает учебную заявку без изменений в данных', () => {
@@ -28,7 +31,14 @@ describe('parseOrder', () => {
   it('берёт этап из данных, если сервер его прислал', () => {
     const data = clone()
     data.processingStatus = 'matching'
+    data.invoice = null
     expect(parseOrder(data).processingStatus).toBe('matching')
+  })
+
+  it('принимает дробное количество: трубу и кабель продают метрами', () => {
+    const data = clone()
+    data.items[0].quantity = 12.5
+    expect(parseOrder(data).items[0]?.quantity).toBe(12.5)
   })
 
   it.each([
@@ -51,6 +61,8 @@ describe('согласованность этапа и оплаты', () => {
     ['отгрузка без оплаты', { processingStatus: 'shipped', paymentStatus: 'pending' }],
     ['«счёт выставлен» без счёта', { processingStatus: 'invoice_issued', invoice: null }],
     ['оплата без счёта', { processingStatus: 'matching', invoice: null, paymentStatus: 'paid' }],
+    ['счёт на этапе подбора', { processingStatus: 'matching' }],
+    ['счёт у только что полученной заявки', { processingStatus: 'received' }],
   ])('отклоняет: %s', (_name, patch) => {
     expect(() => parseOrder({ ...clone(), ...patch })).toThrow(OrderDataError)
   })

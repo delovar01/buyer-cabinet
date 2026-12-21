@@ -24,8 +24,6 @@ export interface Payer {
 
 export interface Invoice {
   number: string
-  /** Имя файла в хранилище. Покупателю файл отдаём под номером счёта. */
-  filename: string
   url: string
   isTraining: boolean
   note: string
@@ -34,6 +32,7 @@ export interface Invoice {
 interface ItemBase {
   id: number
   clientName: string
+  /** Может быть дробным: 12,5 м, 3,2 кг. */
   quantity: number
   unit: string
 }

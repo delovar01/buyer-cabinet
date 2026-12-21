@@ -13,6 +13,13 @@ export function pluralPositions(n: number): string {
   return `${n} позиций`
 }
 
+const qty = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 3 })
+
+/** 8 → «8», 12.5 → «12,5»: количество в снабжении бывает дробным (метры, килограммы). */
+export function formatQuantity(quantity: number): string {
+  return qty.format(quantity)
+}
+
 /** «ООО Учебный покупатель» → «УП»: организационную форму в инициалы не берём. */
 export function initials(name: string): string {
   const words = name
@@ -21,6 +28,6 @@ export function initials(name: string): string {
     .filter((w) => w && !/^(ООО|АО|ПАО|ЗАО|ОАО|ИП)$/i.test(w))
   return words
     .slice(0, 2)
-    .map((w) => w[0].toUpperCase())
+    .map((w) => w.charAt(0).toUpperCase())
     .join('')
 }

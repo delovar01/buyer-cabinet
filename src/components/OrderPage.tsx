@@ -20,9 +20,8 @@ export function OrderPage({ order, onReportPayment }: Props) {
   const view = useMemo(() => describeStatus(order, summary), [order, summary])
 
   useEffect(() => {
-    if (summary.issues.length > 0) {
-      console.warn('Данные заявки не сходятся, показан пересчитанный итог:', summary.issues)
-    }
+    const all = [...summary.moneyIssues, ...summary.dataIssues]
+    if (all.length > 0) console.warn('Данные заявки не сходятся с пересчётом:', all)
   }, [summary])
 
   useEffect(() => {
@@ -31,7 +30,7 @@ export function OrderPage({ order, onReportPayment }: Props) {
 
   const invoiceHref = order.invoice ? resolveAssetUrl(order.invoice.url) : null
   // Файл покупатель сохраняет под номером счёта, а не под техническим именем
-  // из хранилища (invoice.filename = invoice-demo.pdf): так его проще найти в загрузках.
+  // из хранилища (invoice-demo.pdf): так его проще найти в загрузках.
   const invoiceFilename = order.invoice ? `${order.invoice.number}.pdf` : null
 
   return (
@@ -71,13 +70,7 @@ export function OrderPage({ order, onReportPayment }: Props) {
           />
         </div>
         <div className={styles.invoice}>
-          <InvoiceCard
-            order={order}
-            summary={summary}
-            payment={view.payment}
-            invoiceHref={invoiceHref}
-            invoiceFilename={invoiceFilename}
-          />
+          <InvoiceCard order={order} summary={summary} invoiceHref={invoiceHref} invoiceFilename={invoiceFilename} />
         </div>
         <div className={styles.items}>
           <ItemsTable order={order} summary={summary} />

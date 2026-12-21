@@ -16,3 +16,11 @@ export function formatKopecks(kopecks: number): string {
 export function sumKopecks(values: readonly number[]): number {
   return values.reduce((acc, value) => acc + value, 0)
 }
+
+/**
+ * Сумма строки: количество × цена за единицу, округлённая до копейки.
+ * Количество бывает дробным (12,5 м трубы, 3,2 кг), цена всегда в целых копейках.
+ */
+export function lineKopecks(quantity: number, unitPriceKopecks: number): number {
+  return Math.round(quantity * unitPriceKopecks)
+}

@@ -11,7 +11,8 @@ describe('демо-сценарии', () => {
 
   it.each(SCENARIOS.map((s) => [s.id]))('сценарий %s даёт непротиворечивые данные', (id) => {
     const order = getScenario(id).apply(loadOrder())
-    expect(summarizeOrder(order).issues).toEqual([])
+    const { moneyIssues, dataIssues } = summarizeOrder(order)
+    expect([...moneyIssues, ...dataIssues]).toEqual([])
   })
 
   it('в сценариях после подбора итог всегда 131 786,00 ₽', () => {

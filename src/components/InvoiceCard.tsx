@@ -1,17 +1,14 @@
 import { Download, ExternalLink, FileText } from 'lucide-react'
 import { pluralPositions } from '../domain/format'
 import { formatKopecks } from '../domain/money'
-import type { PaymentView } from '../domain/status'
 import type { OrderSummary } from '../domain/summary'
 import type { Order, PaymentStatus } from '../domain/types'
-import { Chip } from './Chip'
 import { PayerDetails } from './PayerDetails'
 import styles from './SideCard.module.css'
 
 interface Props {
   order: Order
   summary: OrderSummary
-  payment: PaymentView
   invoiceHref: string | null
   invoiceFilename: string | null
 }
@@ -27,7 +24,7 @@ const AMOUNT_LABEL: Record<PaymentStatus, string> = {
  * Счёт и реквизиты плательщика в одной карточке: бухгалтерии они нужны вместе,
  * и на телефоне карточка стоит сразу под статусом.
  */
-export function InvoiceCard({ order, summary, payment, invoiceHref, invoiceFilename }: Props) {
+export function InvoiceCard({ order, summary, invoiceHref, invoiceFilename }: Props) {
   const { invoice } = order
   const matched = summary.matched.length
   const total = order.items.length
@@ -39,7 +36,6 @@ export function InvoiceCard({ order, summary, payment, invoiceHref, invoiceFilen
           <FileText size={16} aria-hidden className={styles.titleIcon} />
           {invoice ? `Счёт ${invoice.number}` : 'Счёт'}
         </h2>
-        <Chip tone={payment.tone}>{payment.label}</Chip>
       </header>
 
       <div className={styles.body}>
@@ -50,15 +46,13 @@ export function InvoiceCard({ order, summary, payment, invoiceHref, invoiceFilen
               <p className={`${styles.amount} num`}>{formatKopecks(summary.pricedTotalKopecks)}</p>
               <p className={styles.muted}>
                 {pluralPositions(matched)} из {total}
-                {summary.pending.length > 0 && ', остальные войдут в отдельный счёт после подбора'}
+                {summary.pending.length > 0 &&
+                  `, ${summary.pending.length === 1 ? `позиция ${summary.pending[0]?.id} войдёт` : `позиции ${summary.pending.map((p) => p.id).join(', ')} войдут`} в отдельный счёт после подбора`}
               </p>
             </div>
             <div className={styles.actions}>
-              <a
-                className={order.paymentStatus === 'unpaid' ? styles.primary : styles.secondaryWide}
-                href={invoiceHref}
-                download={invoiceFilename}
-              >
+              {/* Яркая кнопка оплаты уже стоит в блоке «Сейчас», здесь вторая не нужна. */}
+              <a className={styles.secondaryWide} href={invoiceHref} download={invoiceFilename}>
                 <Download size={16} aria-hidden />
                 Скачать счёт, PDF
               </a>

@@ -1,5 +1,5 @@
 import { CornerDownRight, Search } from 'lucide-react'
-import { formatEta } from '../domain/format'
+import { formatEta, formatQuantity } from '../domain/format'
 import { formatKopecks } from '../domain/money'
 import type { OrderSummary } from '../domain/summary'
 import type { MatchedItem, Order, OrderItem, PendingItem } from '../domain/types'
@@ -79,7 +79,7 @@ function Quantity({ item }: { item: OrderItem }) {
   return (
     <td className={styles.colNum} data-label="Кол-во">
       <span>
-        <span className="num">{item.quantity}</span> {item.unit}
+        <span className="num">{formatQuantity(item.quantity)}</span> {item.unit}
       </span>
     </td>
   )
