@@ -4,15 +4,13 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
+  /* раскладка блока «Нужно от вас» зависит от ширины самого блока, а не окна */
+  container-type: inline-size;
 }
 
 .body {
-  flex: 1;
   padding: 20px;
   display: grid;
-  align-content: start;
   gap: 10px;
 }
 
@@ -126,7 +124,19 @@
   background: var(--accent-hover);
 }
 
-@media (min-width: 900px) {
+@container (max-width: 479px) {
+  .actionButtons {
+    grid-column: 1 / -1;
+    flex-direction: column;
+  }
+  .actionButton,
+  .actionSecondary {
+    justify-content: center;
+    width: 100%;
+  }
+}
+
+@container (min-width: 760px) {
   .action {
     grid-template-columns: auto 1fr auto;
     align-items: center;

@@ -84,10 +84,6 @@
     grid-template-areas:
       'status invoice'
       'items items';
-  }
-
-  /* Блок «Сейчас» тянется до высоты карточки счёта, этапы прижаты к низу: без пустоты под ним. */
-  .status > section {
-    height: 100%;
+    align-items: start;
   }
 }

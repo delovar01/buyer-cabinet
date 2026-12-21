@@ -41,17 +41,6 @@
   letter-spacing: -0.01em;
 }
 
-.pendingLine dt {
-  font-weight: 400;
-  color: var(--text-2);
-  overflow-wrap: anywhere;
-}
-
-.pendingLine dd {
-  color: var(--text-3);
-  font-size: 14px;
-}
-
 .note {
   display: flex;
   gap: 10px;

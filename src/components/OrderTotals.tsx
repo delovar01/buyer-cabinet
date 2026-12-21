@@ -1,6 +1,6 @@
 import { CircleAlert, Info } from 'lucide-react'
 import { formatKopecks } from '../domain/money'
-import { formatQuantity, pluralPositions } from '../domain/format'
+import { pluralPositions } from '../domain/format'
 import type { OrderSummary } from '../domain/summary'
 import type { Order } from '../domain/types'
 import styles from './OrderTotals.module.css'
@@ -40,21 +40,13 @@ export function OrderTotals({ order, summary }: Props) {
           <dt>
             Итого по подобранным позициям
             <span className={styles.sub}>
-              {matched.length} из {order.items.length}, без отдельного начисления НДС
+              {matched.length} из {order.items.length}
             </span>
           </dt>
           <dd className={`${styles.total} num`} data-testid="priced-total">
             {formatKopecks(pricedTotalKopecks)}
           </dd>
         </div>
-        {pending.map((item) => (
-          <div className={`${styles.line} ${styles.pendingLine}`} key={item.id}>
-            <dt>
-              Позиция {item.id}: {item.clientName}, {formatQuantity(item.quantity)} {item.unit}
-            </dt>
-            <dd>цена после подбора</dd>
-          </div>
-        ))}
       </dl>
 
       {moneyIssues.length > 0 && (
