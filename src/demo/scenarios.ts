@@ -24,20 +24,18 @@ const nothingMatchedYet = (order: Order): Order => ({
   invoice: null,
   processedCount: 0,
   totalKopecks: 0,
-  items: order.items.map(
-    (item): PendingItem => ({
-      id: item.id,
-      clientName: item.clientName,
-      quantity: item.quantity,
-      unit: item.unit,
-      status: 'pending',
-      supplierName: null,
-      supplierSku: null,
-      unitPriceKopecks: null,
-      lineTotalKopecks: null,
-      shippingEta: null,
-    }),
-  ),
+  items: order.items.map((item): PendingItem => ({
+    id: item.id,
+    clientName: item.clientName,
+    quantity: item.quantity,
+    unit: item.unit,
+    status: 'pending',
+    supplierName: null,
+    supplierSku: null,
+    unitPriceKopecks: null,
+    lineTotalKopecks: null,
+    shippingEta: null,
+  })),
 })
 
 export const SCENARIOS: readonly Scenario[] = [

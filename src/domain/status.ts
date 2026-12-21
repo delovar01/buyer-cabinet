@@ -73,7 +73,6 @@ export function pluralPositions(n: number): string {
   return `${n} позиций`
 }
 
-
 export function describeStatus(order: Order, summary: OrderSummary): StatusView {
   const index = stageIndex(order.processingStatus)
   // Пока оплата проверяется, этап тот же, но подпись должна говорить правду.

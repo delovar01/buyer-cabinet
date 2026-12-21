@@ -56,18 +56,23 @@ export function ItemsTable({ order, summary }: Props) {
           </tr>
         </thead>
         <tbody>
-          {order.items.map((item) => (
-            <Row key={item.id} item={item} />
-          ))}
+          {order.items.map((item) =>
+            item.status === 'matched' ? (
+              <MatchedRow key={item.id} item={item} />
+            ) : (
+              <PendingRow
+                key={item.id}
+                item={item}
+                queued={order.processingStatus === 'received'}
+                hasTotal={matched > 0}
+              />
+            ),
+          )}
         </tbody>
       </table>
       <OrderTotals order={order} summary={summary} />
     </section>
   )
-}
-
-function Row({ item }: { item: OrderItem }) {
-  return item.status === 'matched' ? <MatchedRow item={item} /> : <PendingRow item={item} />
 }
 
 function Quantity({ item }: { item: OrderItem }) {
@@ -117,7 +122,15 @@ function MatchedRow({ item }: { item: MatchedItem }) {
   )
 }
 
-function PendingRow({ item }: { item: PendingItem }) {
+interface PendingRowProps {
+  item: PendingItem
+  /** Заявку ещё не передали в подбор: позиция стоит в очереди, а не ищется. */
+  queued: boolean
+  /** Есть ли у заявки итог, из которого эту позицию надо явно исключить. */
+  hasTotal: boolean
+}
+
+function PendingRow({ item, queued, hasTotal }: PendingRowProps) {
   return (
     <tr className={`${styles.row} ${styles.pending}`} data-testid={`item-${item.id}`} data-status="pending">
       <td className={styles.colNo}>
@@ -130,7 +143,7 @@ function PendingRow({ item }: { item: PendingItem }) {
         </p>
         <p className={styles.searching}>
           <Search size={14} aria-hidden />
-          <span>Ищем товар у поставщиков</span>
+          <span>{queued ? 'Ждёт подбора' : 'Ищем товар у поставщиков'}</span>
         </p>
       </td>
       <Quantity item={item} />
@@ -138,7 +151,7 @@ function PendingRow({ item }: { item: PendingItem }) {
         Цена после подбора
       </td>
       <td className={`${styles.colNum} ${styles.noPrice}`} data-label="Сумма">
-        Не входит в итог
+        {hasTotal ? 'Не входит в итог' : 'После подбора'}
       </td>
       <td className={`${styles.colEta} ${styles.muted}`} data-label="Отгрузка">
         После подбора

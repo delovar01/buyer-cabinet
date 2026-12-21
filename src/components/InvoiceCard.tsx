@@ -49,7 +49,9 @@ export function InvoiceCard({ order, summary, payment, invoiceHref, invoiceFilen
                 Открыть в браузере
               </a>
             </div>
-            {invoice.isTraining && <p className={styles.fine}>{invoice.note || 'Учебный счёт. Не для реальных платежей.'}</p>}
+            {invoice.isTraining && (
+              <p className={styles.fine}>{invoice.note || 'Учебный счёт. Не для реальных платежей.'}</p>
+            )}
           </>
         ) : (
           <>

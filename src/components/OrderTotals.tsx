@@ -22,7 +22,9 @@ export function OrderTotals({ order, summary }: Props) {
       <div className={styles.totals}>
         <p className={styles.note}>
           <Info size={16} aria-hidden className={styles.noteIcon} />
-          <span>Итог появится, когда подберём товары. Пока ни у одной позиции нет цены, поэтому сумму не показываем.</span>
+          <span>
+            Итог появится, когда подберём товары. Пока ни у одной позиции нет цены, поэтому сумму не показываем.
+          </span>
         </p>
       </div>
     )

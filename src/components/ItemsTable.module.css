@@ -147,13 +147,7 @@
 
 /* Позиция без подбора: нет ни нуля, ни красного. Пунктир и спокойный синий значат «в работе». */
 .pending td {
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--surface),
-    var(--surface) 8px,
-    #fafbfc 8px,
-    #fafbfc 16px
-  );
+  background: repeating-linear-gradient(-45deg, var(--surface), var(--surface) 8px, #fafbfc 8px, #fafbfc 16px);
 }
 
 .pending .colNo {
@@ -250,13 +244,7 @@
   }
 
   .pending {
-    background: repeating-linear-gradient(
-      -45deg,
-      var(--surface),
-      var(--surface) 8px,
-      #fafbfc 8px,
-      #fafbfc 16px
-    );
+    background: repeating-linear-gradient(-45deg, var(--surface), var(--surface) 8px, #fafbfc 8px, #fafbfc 16px);
     box-shadow: inset 3px 0 0 #9db4e6;
   }
 
@@ -309,4 +297,3 @@
     grid-column: 2 / -1;
   }
 }
-

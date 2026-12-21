@@ -2,10 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Order } from '../domain/types'
 import { fetchOrder } from './orderApi'
 
-export type OrderState =
-  | { kind: 'loading' }
-  | { kind: 'error'; message: string }
-  | { kind: 'ready'; order: Order }
+export type OrderState = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'ready'; order: Order }
 
 export function useOrder(number: string): { state: OrderState; retry: () => void } {
   const [state, setState] = useState<OrderState>({ kind: 'loading' })

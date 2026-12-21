@@ -58,7 +58,18 @@
   color: #fff;
 }
 
-.step[data-state='current'] .marker {
+.step[data-finished] .marker {
+  border-color: var(--success);
+  background: var(--success);
+  color: #fff;
+  box-shadow: 0 0 0 4px var(--success-soft);
+}
+
+.step[data-finished] .hint {
+  color: var(--success);
+}
+
+.step[data-state='current']:not([data-finished]) .marker {
   border-color: var(--accent);
   color: var(--accent);
   box-shadow: 0 0 0 4px var(--accent-soft);
