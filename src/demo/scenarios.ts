@@ -42,7 +42,7 @@ export const SCENARIOS: readonly Scenario[] = [
   { id: 'received', label: 'Заявка получена', apply: nothingMatchedYet },
   {
     id: 'matching',
-    label: 'Идёт подбор',
+    label: 'Подбор товаров',
     apply: (o) => ({ ...o, processingStatus: 'matching', paymentStatus: 'unpaid', invoice: null }),
   },
   // Исходные учебные данные как есть: счёт выставлен, не оплачен, одна позиция в подборе.
@@ -54,7 +54,7 @@ export const SCENARIOS: readonly Scenario[] = [
   },
   {
     id: 'assembling',
-    label: 'Оплачен, сборка',
+    label: 'Сборка заказа',
     apply: (o) => ({ ...o, processingStatus: 'assembling', paymentStatus: 'paid' }),
   },
   {

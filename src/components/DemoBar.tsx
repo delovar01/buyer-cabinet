@@ -16,11 +16,22 @@ export function DemoBar({ value, onChange }: Props) {
 
   // На телефоне список прокручивается вбок: держим выбранный пункт в поле зрения.
   // scrollIntoView тут не подходит, он заодно двигает всю страницу.
+  // Пересчитываем после загрузки шрифта и при смене ширины: с другим шрифтом пункты шире.
   useEffect(() => {
-    const scroller = scrollerRef.current
-    const active = scroller?.querySelector<HTMLElement>('[aria-current="true"]')
-    if (!scroller || !active) return
-    scroller.scrollLeft = active.offsetLeft - (scroller.clientWidth - active.offsetWidth) / 2
+    const center = () => {
+      const scroller = scrollerRef.current
+      const active = scroller?.querySelector<HTMLElement>('[aria-current="true"]')
+      if (!scroller || !active) return
+      scroller.scrollLeft = active.offsetLeft - (scroller.clientWidth - active.offsetWidth) / 2
+    }
+    center()
+    let alive = true
+    void document.fonts?.ready.then(() => alive && center())
+    window.addEventListener('resize', center)
+    return () => {
+      alive = false
+      window.removeEventListener('resize', center)
+    }
   }, [value])
 
   const hrefFor = (id: ScenarioId) => (id === DEFAULT_SCENARIO ? '?' : `?demo=${id}`)

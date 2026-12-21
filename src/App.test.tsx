@@ -72,7 +72,7 @@ describe('страница заявки', () => {
   it('переключатель демо меняет состояние и адрес', async () => {
     render(<App />)
     await screen.findByRole('heading', { level: 1 })
-    await userEvent.click(screen.getByRole('link', { name: /Оплачен, сборка/ }))
+    await userEvent.click(screen.getByRole('link', { name: /Сборка заказа/ }))
     expect(screen.getByRole('heading', { name: 'Оплата получена, собираем заказ' })).toBeInTheDocument()
     expect(window.location.search).toBe('?demo=assembling')
   })

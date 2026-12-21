@@ -16,6 +16,13 @@ export function useScenario(): [ScenarioId, (id: ScenarioId) => void] {
   const [scenario, setScenario] = useState<ScenarioId>(readFromUrl)
 
   useEffect(() => {
+    // ?demo=неизвестно: показываем исходное состояние и не оставляем мусор в адресе
+    const url = new URL(window.location.href)
+    const raw = url.searchParams.get(PARAM)
+    if (raw !== null && !isScenarioId(raw)) {
+      url.searchParams.delete(PARAM)
+      window.history.replaceState(null, '', url)
+    }
     const onPop = () => setScenario(readFromUrl())
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)

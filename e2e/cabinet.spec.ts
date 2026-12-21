@@ -101,7 +101,7 @@ test.describe('кабинет покупателя', () => {
     await open(page)
     await page
       .getByRole('navigation', { name: 'Демо-сценарии' })
-      .getByRole('link', { name: /Идёт подбор/ })
+      .getByRole('link', { name: /Подбор товаров/ })
       .click()
     await expect(page.locator('#status-headline')).toHaveText('Подбираем товары у поставщиков')
     await expect(page).toHaveURL(/\?demo=matching/)
