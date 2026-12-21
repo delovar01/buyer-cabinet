@@ -9,9 +9,11 @@ on:
 permissions:
   contents: read
 
+# Прогоны по main встают в очередь, а не отменяют друг друга:
+# иначе частые коммиты обрывают публикацию и проверку живого сайта.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
